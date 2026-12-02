@@ -4,7 +4,6 @@ import com.example.luggar.reservation.dto.ReservationRequest;
 import com.example.luggar.reservation.dto.ReservationResponse;
 import com.example.luggar.reservation.services.*;
 import jakarta.validation.Valid;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -111,7 +110,7 @@ public class ReservationController {
         return completeReservationService.execute(id);
     }
 
-    @GetMapping(value = "/reservation/{id}/qr-image", produces = MediaType.IMAGE_PNG_VALUE)
+    @GetMapping(value = "/reservation/{id}/qr-image")
     public ResponseEntity<byte[]> getReservationQrImage(@PathVariable Long id) {
         return getReservationQrImageService.execute(id);
     }

@@ -40,7 +40,6 @@ public class CreateReservationService implements Command<ReservationRequest, Res
 
     private final PriceCalculator priceCalculator;
 
-    private static final List<ReservationStatus> OCCUPYING = List.of(ReservationStatus.PENDING, ReservationStatus.ACTIVE);
     private final AvailabilityCalculator availabilityCalculator;
 
     public CreateReservationService(ReservationMapper reservationMapper, ReservationRepository reservationRepository, UserRepository userRepository, StorageLocationRepository storageLocationRepository, PriceCalculator priceCalculator, AvailabilityCalculator availabilityCalculator) {
