@@ -4,6 +4,7 @@ import com.example.luggar.reservation.dto.ReservationRequest;
 import com.example.luggar.reservation.dto.ReservationResponse;
 import com.example.luggar.reservation.services.*;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +34,8 @@ public class ReservationController {
 
     private final CompleteReservationService completeReservationService;
 
+    private final GetReservationQrImageService getReservationQrImageService;
+
 
     public ReservationController(CancelReservationService cancelReservationService,
                                  CreateReservationService createReservationService,
@@ -43,7 +46,8 @@ public class ReservationController {
                                  GetReservationByQrCodeService getReservationByQrCodeService,
                                  PayReservationService payReservationService,
                                  CheckInReservationService checkInReservationService,
-                                 CompleteReservationService completeReservationService) {
+                                 CompleteReservationService completeReservationService,
+                                 GetReservationQrImageService getReservationQrImageService) {
         this.cancelReservationService = cancelReservationService;
         this.createReservationService = createReservationService;
         this.getClientReservationsService = getClientReservationsService;
@@ -54,6 +58,7 @@ public class ReservationController {
         this.payReservationService = payReservationService;
         this.checkInReservationService = checkInReservationService;
         this.completeReservationService = completeReservationService;
+        this.getReservationQrImageService = getReservationQrImageService;
     }
 
     @PostMapping("/reservation")
@@ -104,6 +109,11 @@ public class ReservationController {
     @PatchMapping("/reservation/{id}/complete")
     public ResponseEntity<ReservationResponse> completeReservation(@PathVariable Long id){
         return completeReservationService.execute(id);
+    }
+
+    @GetMapping(value = "/reservation/{id}/qr-image", produces = MediaType.IMAGE_PNG_VALUE)
+    public ResponseEntity<byte[]> getReservationQrImage(@PathVariable Long id) {
+        return getReservationQrImageService.execute(id);
     }
 
 }

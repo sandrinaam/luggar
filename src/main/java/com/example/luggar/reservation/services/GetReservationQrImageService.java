@@ -1,0 +1,34 @@
+package com.example.luggar.reservation.services;
+
+import com.example.luggar.common.Query;
+import com.example.luggar.reservation.QrCodeGenerator;
+import com.example.luggar.reservation.Reservation;
+import com.example.luggar.reservation.ReservationRepository;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class GetReservationQrImageService implements Query<Long, byte[]> {
+
+    private final ReservationRepository reservationRepository;
+    private final QrCodeGenerator qrCodeGenerator;
+
+    public GetReservationQrImageService(QrCodeGenerator qrCodeGenerator, ReservationRepository reservationRepository) {
+        this.qrCodeGenerator = qrCodeGenerator;
+        this.reservationRepository = reservationRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> execute(Long id) {
+        Reservation reservation = reservationRepository.findReservationByIdOrThrow(id);
+        byte[] png = qrCodeGenerator.generatePng(reservation.getQrCode(), 300);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .body(png);
+
+    }
+}
