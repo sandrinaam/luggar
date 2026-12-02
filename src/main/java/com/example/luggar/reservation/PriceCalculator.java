@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 
+import static com.example.luggar.reservation.Constants.MINUTES_PER_DAY;
+
 @Component
 public class PriceCalculator {
 
@@ -28,7 +30,7 @@ public class PriceCalculator {
 
     private long calculateDays(Reservation reservation){
         long minutes = Duration.between(reservation.getStartTime(), reservation.getEndTime()).toMinutes();
-        long days = (minutes + 1439) / 1440;
+        long days = (minutes + MINUTES_PER_DAY - 1) / MINUTES_PER_DAY;
         return Math.max(days, 1);
     }
 }
