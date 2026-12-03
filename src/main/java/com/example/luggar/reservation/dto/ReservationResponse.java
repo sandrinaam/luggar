@@ -13,6 +13,8 @@ public record ReservationResponse(
         LocalDateTime startTime,
         LocalDateTime endTime,
         BigDecimal price,
+        BigDecimal serviceFee,
+        BigDecimal totalPrice,
         ReservationStatus reservationStatus,
         PaymentStatus paymentStatus,
         String qrCode,

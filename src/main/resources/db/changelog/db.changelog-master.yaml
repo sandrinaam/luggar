@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-create-item.yaml
   - include:
       file: db/changelog/changes/005-add-base-price-storage-location.yaml
+  - include:
+      file: db/changelog/changes/006-add-service-fee-reservation.yaml

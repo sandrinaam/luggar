@@ -1,0 +1,9 @@
+$kind: http-request
+name: http://localhost:8080/api/reservation/4/qr-image
+description: ""
+url: http://localhost:8080/api/reservation/4/qr-image
+method: GET
+body:
+  type: json
+  content: ""
+order: 8000

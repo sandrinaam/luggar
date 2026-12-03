@@ -39,6 +39,8 @@ public class ReservationMapper {
                 reservation.getStartTime(),
                 reservation.getEndTime(),
                 reservation.getPrice(),
+                reservation.getServiceFee(),
+                reservation.getPrice().add(reservation.getServiceFee()),
                 reservation.getReservationStatus(),
                 reservation.getPaymentStatus(),
                 reservation.getQrCode(),

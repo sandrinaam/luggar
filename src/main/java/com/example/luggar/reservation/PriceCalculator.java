@@ -2,6 +2,7 @@ package com.example.luggar.reservation;
 
 import com.example.luggar.item.Item;
 import com.example.luggar.item.enums.ItemType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -12,6 +13,12 @@ import static com.example.luggar.reservation.Constants.MINUTES_PER_DAY;
 
 @Component
 public class PriceCalculator {
+
+    private final BigDecimal serviceFee;
+
+    public PriceCalculator(@Value("${luggar.service-fee}") BigDecimal serviceFee) {
+        this.serviceFee = serviceFee;
+    }
 
     public BigDecimal calculate(Reservation reservation){
         BigDecimal basePrice = reservation.getStorageLocation().getBasePrice();
@@ -26,6 +33,10 @@ public class PriceCalculator {
                 .multiply(coefficientsSum)
                 .multiply(BigDecimal.valueOf(days))
                 .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal serviceFee() {
+        return serviceFee.setScale(2, RoundingMode.HALF_UP);
     }
 
     private long calculateDays(Reservation reservation){

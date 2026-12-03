@@ -1,0 +1,20 @@
+name: luggar
+values:
+  - key: baseUrl
+    value: http://localhost:8080/api
+  - key: ownerToken
+    value: ""
+  - key: clientToken
+    value: ""
+  - key: adminToken
+    value: ""
+  - key: ownerId
+    value: ""
+  - key: clientId
+    value: ""
+  - key: locationId
+    value: ""
+  - key: reservationId
+    value: ""
+  - key: qrCode
+    value: ""

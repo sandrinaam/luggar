@@ -79,6 +79,7 @@ public class CreateReservationService implements Command<CreateReservationComman
         reservation.setQrCode(UUID.randomUUID().toString());
 
         reservation.setPrice(priceCalculator.calculate(reservation));
+        reservation.setServiceFee(priceCalculator.serviceFee());
 
         Reservation saved = reservationRepository.save(reservation);
 

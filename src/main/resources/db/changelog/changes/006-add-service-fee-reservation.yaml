@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-add-service-fee-reservation
+      author: sandrina
+      changes:
+        - addColumn:
+            tableName: reservations
+            columns:
+              - column:
+                  name: service_fee
+                  type: DECIMAL(10,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
