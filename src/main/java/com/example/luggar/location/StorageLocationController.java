@@ -43,7 +43,7 @@ public class StorageLocationController {
         this.currentUser = currentUser;
     }
 
-    @PostMapping("/location/owner/{ownerId}")
+    @PostMapping("/location")
     public ResponseEntity<StorageLocationResponse> createStorageLocation(@Valid @RequestBody StorageLocationRequest request) {
         return createStorageLocationService.execute(new CreateStorageLocationCommand(currentUser.id(), request));
     }
