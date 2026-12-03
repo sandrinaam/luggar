@@ -18,9 +18,6 @@ public record ReservationRequest(
         @Future(message = "End time must be in the future.")
         LocalDateTime endTime,
 
-        @NotNull(message = "Client is required.")
-        Long clientId,
-
         @NotNull(message = "Storage location is required.")
         Long storageLocationId,
 

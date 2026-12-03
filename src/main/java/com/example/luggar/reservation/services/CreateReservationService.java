@@ -11,6 +11,7 @@ import com.example.luggar.reservation.ReservationMapper;
 import com.example.luggar.reservation.ReservationRepository;
 import com.example.luggar.reservation.availability.AvailabilityCalculator;
 import com.example.luggar.reservation.availability.TimeSlot;
+import com.example.luggar.reservation.dto.CreateReservationCommand;
 import com.example.luggar.reservation.dto.ReservationRequest;
 import com.example.luggar.reservation.dto.ReservationResponse;
 import com.example.luggar.reservation.enums.PaymentStatus;
@@ -26,7 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class CreateReservationService implements Command<ReservationRequest, ReservationResponse> {
+public class CreateReservationService implements Command<CreateReservationCommand, ReservationResponse> {
 
     private final ReservationRepository reservationRepository;
 
@@ -51,12 +52,14 @@ public class CreateReservationService implements Command<ReservationRequest, Res
 
     @Override
     @Transactional
-    public ResponseEntity<ReservationResponse> execute(ReservationRequest request){
+    public ResponseEntity<ReservationResponse> execute(CreateReservationCommand command) {
+        ReservationRequest request = command.request();
+
         if(!request.endTime().isAfter(request.startTime())){
             throw new BadRequestException("End time must be after start time.");
         }
 
-        User client = userRepository.findUserOrThrow(request.clientId());
+        User client = userRepository.findUserOrThrow(command.clientId());
 
         StorageLocation location = storageLocationRepository.findStorageLocationByIdOrThrow(request.storageLocationId());
 

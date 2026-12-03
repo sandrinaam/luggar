@@ -1,8 +1,10 @@
 package com.example.luggar.reservation;
 
+import com.example.luggar.reservation.dto.CreateReservationCommand;
 import com.example.luggar.reservation.dto.ReservationRequest;
 import com.example.luggar.reservation.dto.ReservationResponse;
 import com.example.luggar.reservation.services.*;
+import com.example.luggar.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +37,8 @@ public class ReservationController {
 
     private final GetReservationQrImageService getReservationQrImageService;
 
+    private final CurrentUser currentUser;
+
 
     public ReservationController(CancelReservationService cancelReservationService,
                                  CreateReservationService createReservationService,
@@ -46,7 +50,8 @@ public class ReservationController {
                                  PayReservationService payReservationService,
                                  CheckInReservationService checkInReservationService,
                                  CompleteReservationService completeReservationService,
-                                 GetReservationQrImageService getReservationQrImageService) {
+                                 GetReservationQrImageService getReservationQrImageService,
+                                 CurrentUser currentUser) {
         this.cancelReservationService = cancelReservationService;
         this.createReservationService = createReservationService;
         this.getClientReservationsService = getClientReservationsService;
@@ -58,11 +63,12 @@ public class ReservationController {
         this.checkInReservationService = checkInReservationService;
         this.completeReservationService = completeReservationService;
         this.getReservationQrImageService = getReservationQrImageService;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/reservation")
     public ResponseEntity<ReservationResponse> createReservation(@Valid @RequestBody ReservationRequest request){
-        return createReservationService.execute(request);
+        return createReservationService.execute(new CreateReservationCommand(currentUser.id(), request));
     }
 
     @PatchMapping("/reservation/{id}/cancel")
@@ -70,9 +76,9 @@ public class ReservationController {
         return cancelReservationService.execute(id);
     }
 
-    @GetMapping("/reservation/client/{clientId}")
-    public ResponseEntity<List<ReservationResponse>> getClientReservations(@PathVariable Long clientId){
-        return getClientReservationsService.execute(clientId);
+    @GetMapping("/reservation/my")
+    public ResponseEntity<List<ReservationResponse>> getMyReservations() {
+        return getClientReservationsService.execute(currentUser.id());
     }
 
     @GetMapping("/reservation/location/{locationId}")
@@ -80,9 +86,9 @@ public class ReservationController {
         return getLocationReservationsService.execute(locationId);
     }
 
-    @GetMapping("/reservation/owner/{ownerId}")
-    public ResponseEntity<List<ReservationResponse>> getOwnerReservations(@PathVariable Long ownerId){
-        return getOwnerReservationService.execute(ownerId);
+    @GetMapping("/reservation/my-locations")
+    public ResponseEntity<List<ReservationResponse>> getMyLocationsReservations() {
+        return getOwnerReservationService.execute(currentUser.id());
     }
 
     @GetMapping("/reservation/{id}")

@@ -2,6 +2,7 @@ package com.example.luggar.location;
 
 import com.example.luggar.location.dto.*;
 import com.example.luggar.location.services.*;
+import com.example.luggar.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,23 +25,27 @@ public class StorageLocationController {
 
     private final UpdateStorageLocationService updateStorageLocationService;
 
+    private final CurrentUser currentUser;
+
     public StorageLocationController(CreateStorageLocationService createStorageLocationService,
                                      DeleteStorageLocationService deleteStorageLocationService,
                                      GetOwnerLocationService getOwnerLocationService,
                                      GetStorageLocationByIdService getStorageLocationByIdService,
                                      GetStorageLocationsService getStorageLocationsService,
-                                     UpdateStorageLocationService updateStorageLocationService) {
+                                     UpdateStorageLocationService updateStorageLocationService,
+                                     CurrentUser currentUser) {
         this.createStorageLocationService = createStorageLocationService;
         this.deleteStorageLocationService = deleteStorageLocationService;
         this.getOwnerLocationService = getOwnerLocationService;
         this.getStorageLocationByIdService = getStorageLocationByIdService;
         this.getStorageLocationsService = getStorageLocationsService;
         this.updateStorageLocationService = updateStorageLocationService;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/location/owner/{ownerId}")
-    public ResponseEntity<StorageLocationResponse> createStorageLocation(@PathVariable Long ownerId, @Valid @RequestBody StorageLocationRequest request){
-        return createStorageLocationService.execute(new CreateStorageLocationCommand(ownerId, request));
+    public ResponseEntity<StorageLocationResponse> createStorageLocation(@Valid @RequestBody StorageLocationRequest request) {
+        return createStorageLocationService.execute(new CreateStorageLocationCommand(currentUser.id(), request));
     }
 
     @GetMapping("/location")
@@ -53,18 +58,18 @@ public class StorageLocationController {
         return getStorageLocationByIdService.execute(id);
     }
 
-    @GetMapping("/location/owner/{id}")
-    public ResponseEntity<List<StorageLocationResponse>> getOwnerLocations(@PathVariable @Valid Long id){
-        return getOwnerLocationService.execute(id);
+    @GetMapping("/location/my")
+    public ResponseEntity<List<StorageLocationResponse>> getMyLocations() {
+        return getOwnerLocationService.execute(currentUser.id());
     }
 
-    @PutMapping("/location/owner/{ownerId}/{id}")
-    public ResponseEntity<StorageLocationResponse> updateStorageLocation(@PathVariable Long ownerId, @PathVariable Long id, @Valid @RequestBody StorageLocationRequest request){
-        return updateStorageLocationService.execute(new UpdateStorageLocationCommand(ownerId, id, request));
+    @PutMapping("/location/{id}")
+    public ResponseEntity<StorageLocationResponse> updateStorageLocation(@PathVariable Long id, @Valid @RequestBody StorageLocationRequest request) {
+        return updateStorageLocationService.execute(new UpdateStorageLocationCommand(currentUser.id(), id, request));
     }
 
-    @DeleteMapping("/location/owner/{ownerId}/{id}")
-    public ResponseEntity<Void> deleteStorageLocation(@PathVariable Long ownerId, @PathVariable Long id){
-        return deleteStorageLocationService.execute(new DeleteStorageLocationCommand(ownerId, id));
+    @DeleteMapping("/location/{id}")
+    public ResponseEntity<Void> deleteStorageLocation(@PathVariable Long id) {
+        return deleteStorageLocationService.execute(new DeleteStorageLocationCommand(currentUser.id(), id));
     }
 }
