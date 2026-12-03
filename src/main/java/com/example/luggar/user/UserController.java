@@ -1,6 +1,8 @@
 package com.example.luggar.user;
 
+import com.example.luggar.security.CurrentUser;
 import com.example.luggar.user.dto.UpdateUserCommand;
+import com.example.luggar.user.dto.UpdateUserRequest;
 import com.example.luggar.user.dto.UserRequest;
 import com.example.luggar.user.dto.UserResponse;
 import com.example.luggar.user.services.*;
@@ -24,16 +26,20 @@ public class UserController {
 
     private final UpdateUserService updateUserService;
 
+    private final CurrentUser currentUser;
+
     public UserController(CreateUserService createUserService,
                           DeleteUserService deleteUserService,
                           GetUsersService getUsersService,
                           GetUserByIdService getUserByIdService,
-                          UpdateUserService updateUserService) {
+                          UpdateUserService updateUserService,
+                          CurrentUser currentUser) {
         this.createUserService = createUserService;
         this.deleteUserService = deleteUserService;
         this.getUsersService = getUsersService;
         this.getUserByIdService = getUserByIdService;
         this.updateUserService = updateUserService;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/user")
@@ -46,14 +52,19 @@ public class UserController {
         return getUsersService.execute(null);
     }
 
+    @GetMapping("/user/me")
+    public ResponseEntity<UserResponse> getMe() {
+        return getUserByIdService.execute(currentUser.id());
+    }
+
     @GetMapping("/user/{id}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id){
         return getUserByIdService.execute(id);
     }
 
-    @PutMapping("/user/{id}")
-    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserRequest request){
-        return updateUserService.execute(new UpdateUserCommand(id, request));
+    @PutMapping("/user/me")
+    public ResponseEntity<UserResponse> updateMe(@Valid @RequestBody UpdateUserRequest request) {
+        return updateUserService.execute(new UpdateUserCommand(currentUser.id(), request));
     }
 
     @DeleteMapping("/user/{id}")

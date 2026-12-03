@@ -1,5 +1,6 @@
 package com.example.luggar.user;
 
+import com.example.luggar.user.dto.UpdateUserRequest;
 import com.example.luggar.user.dto.UserRequest;
 import com.example.luggar.user.dto.UserResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,11 +36,13 @@ public class UserMapper {
         );
     }
 
-    public void updateEntity(User user, UserRequest request) {
+    public void updateEntity(User user, UpdateUserRequest request) {
         user.setFirstName(request.firstName());
         user.setLastName(request.lastName());
         user.setEmail(request.email());
-        user.setPassword(passwordEncoder.encode(request.password()));
-        user.setRole(request.role());
+
+        if (request.password() != null) {
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
     }
 }

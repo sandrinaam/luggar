@@ -6,7 +6,7 @@ import com.example.luggar.user.UserMapper;
 import com.example.luggar.user.UserRepository;
 import com.example.luggar.user.UserValidator;
 import com.example.luggar.user.dto.UpdateUserCommand;
-import com.example.luggar.user.dto.UserRequest;
+import com.example.luggar.user.dto.UpdateUserRequest;
 import com.example.luggar.user.dto.UserResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class UpdateUserService implements Command<UpdateUserCommand, UserRespons
     @Transactional
     public ResponseEntity<UserResponse> execute(UpdateUserCommand command) {
         Long id = command.id();
-        UserRequest request = command.request();
+        UpdateUserRequest request = command.request();
 
         User user = userRepository.findUserOrThrow(id);
 

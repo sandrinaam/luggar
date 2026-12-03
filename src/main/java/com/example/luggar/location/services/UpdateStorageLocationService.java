@@ -5,9 +5,9 @@ import com.example.luggar.common.exception.ForbiddenException;
 import com.example.luggar.location.StorageLocation;
 import com.example.luggar.location.StorageLocationMapper;
 import com.example.luggar.location.StorageLocationRepository;
-import com.example.luggar.location.dto.StorageLocationRequest;
 import com.example.luggar.location.dto.StorageLocationResponse;
 import com.example.luggar.location.dto.UpdateStorageLocationCommand;
+import com.example.luggar.location.dto.UpdateStorageLocationRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +29,7 @@ public class UpdateStorageLocationService implements Command<UpdateStorageLocati
     public ResponseEntity<StorageLocationResponse> execute(UpdateStorageLocationCommand command){
         Long id = command.id();
 
-        StorageLocationRequest request = command.request();
+        UpdateStorageLocationRequest request = command.request();
 
         StorageLocation storageLocation = storageLocationRepository.findStorageLocationByIdOrThrow(id);
 

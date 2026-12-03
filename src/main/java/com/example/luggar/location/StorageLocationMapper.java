@@ -1,8 +1,9 @@
 package com.example.luggar.location;
 
-import com.example.luggar.user.User;
 import com.example.luggar.location.dto.StorageLocationRequest;
 import com.example.luggar.location.dto.StorageLocationResponse;
+import com.example.luggar.location.dto.UpdateStorageLocationRequest;
+import com.example.luggar.user.User;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -30,10 +31,9 @@ public class StorageLocationMapper {
         );
     }
 
-    public void updateEntity(StorageLocation location, StorageLocationRequest request){
+    public void updateEntity(StorageLocation location, UpdateStorageLocationRequest request) {
         location.setName(request.name());
         location.setAddress(request.address());
-        location.setCapacity(request.capacity());
         location.setBasePrice(request.basePrice());
     }
 }

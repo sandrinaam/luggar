@@ -64,7 +64,7 @@ public class StorageLocationController {
     }
 
     @PutMapping("/location/{id}")
-    public ResponseEntity<StorageLocationResponse> updateStorageLocation(@PathVariable Long id, @Valid @RequestBody StorageLocationRequest request) {
+    public ResponseEntity<StorageLocationResponse> updateStorageLocation(@PathVariable Long id, @Valid @RequestBody UpdateStorageLocationRequest request) {
         return updateStorageLocationService.execute(new UpdateStorageLocationCommand(currentUser.id(), id, request));
     }
 
