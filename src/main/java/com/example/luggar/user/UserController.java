@@ -72,4 +72,9 @@ public class UserController {
         return deleteUserService.execute(id);
     }
 
+    @DeleteMapping("/user/me")
+    public ResponseEntity<Void> deleteMe() {
+        return deleteUserService.execute(currentUser.id());
+    }
+
 }

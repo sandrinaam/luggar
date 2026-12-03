@@ -49,4 +49,10 @@ public class UserValidator {
         }
     }
 
+    public void validateAdminNotDeletingSelf(User user, Long currentUserId) {
+        if (user.getRole() == Role.ADMIN && user.getId().equals(currentUserId)) {
+            throw new ConflictException("Admin account cannot be deleted.");
+        }
+    }
+
 }
