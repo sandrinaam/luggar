@@ -3,7 +3,6 @@ package com.example.luggar.reservation.services;
 import com.example.luggar.common.Command;
 import com.example.luggar.common.exception.BadRequestException;
 import com.example.luggar.common.exception.ConflictException;
-import com.example.luggar.common.exception.ForbiddenException;
 import com.example.luggar.location.StorageLocation;
 import com.example.luggar.location.StorageLocationRepository;
 import com.example.luggar.reservation.PriceCalculator;
@@ -18,7 +17,6 @@ import com.example.luggar.reservation.enums.PaymentStatus;
 import com.example.luggar.reservation.enums.ReservationStatus;
 import com.example.luggar.user.User;
 import com.example.luggar.user.UserRepository;
-import com.example.luggar.user.enums.Role;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -59,12 +57,6 @@ public class CreateReservationService implements Command<ReservationRequest, Res
         }
 
         User client = userRepository.findUserOrThrow(request.clientId());
-
-        // dali da go mahna za da moje i admin/owner da pravi rezervaciq ako klientut ima problem
-        if (client.getRole() != Role.CLIENT){
-            throw new ForbiddenException("You must be a client to make a reservation.");
-        }
-        //
 
         StorageLocation location = storageLocationRepository.findStorageLocationByIdOrThrow(request.storageLocationId());
 

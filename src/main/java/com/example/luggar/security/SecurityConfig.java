@@ -36,7 +36,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/location/**").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/api/reservation").hasAnyRole("CLIENT", "OWNER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/reservation/*/check-in", "/api/reservation/*/complete").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.POST, "/api/location/**").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.PUT, "/api/location/**").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/location/**").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.GET, "/api/user").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/user/*").hasRole("ADMIN")
+
                         .anyRequest().authenticated())
+
                 .exceptionHandling(e -> e.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -2,8 +2,10 @@ package com.example.luggar.user;
 
 import com.example.luggar.common.exception.ConflictException;
 import com.example.luggar.common.exception.DuplicateResourceException;
+import com.example.luggar.common.exception.ForbiddenException;
 import com.example.luggar.location.StorageLocationRepository;
 import com.example.luggar.reservation.ReservationRepository;
+import com.example.luggar.user.enums.Role;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -38,6 +40,12 @@ public class UserValidator {
     public void validateEmailIsUniqueForUpdate(User user, String newEmail) {
         if (!newEmail.equals(user.getEmail())) {
             validateEmailIsUnique(newEmail);
+        }
+    }
+
+    public void validateRegistrationRole(Role role) {
+        if (role == Role.ADMIN) {
+            throw new ForbiddenException("Cannot register as admin.");
         }
     }
 }

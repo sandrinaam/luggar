@@ -30,6 +30,7 @@ public class CreateUserService implements Command<UserRequest, UserResponse> {
     @Transactional
     public ResponseEntity<UserResponse> execute(UserRequest request){
         userValidator.validateEmailIsUnique(request.email());
+        userValidator.validateRegistrationRole(request.role());
         User saved = userRepository.save(userMapper.toEntity(request));
 
         return ResponseEntity.status(HttpStatus.CREATED).body(userMapper.toResponse(saved));
