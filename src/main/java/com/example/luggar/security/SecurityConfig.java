@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/error").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/support/chat").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/user").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/api/location/my").hasAnyRole("OWNER", "ADMIN")
