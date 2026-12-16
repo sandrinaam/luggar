@@ -39,6 +39,8 @@ public class ReservationController {
 
     private final CurrentUser currentUser;
 
+    private final GetAllReservationsService getAllReservationsService;
+
 
     public ReservationController(CancelReservationService cancelReservationService,
                                  CreateReservationService createReservationService,
@@ -51,7 +53,8 @@ public class ReservationController {
                                  CheckInReservationService checkInReservationService,
                                  CompleteReservationService completeReservationService,
                                  GetReservationQrImageService getReservationQrImageService,
-                                 CurrentUser currentUser) {
+                                 CurrentUser currentUser,
+                                 GetAllReservationsService getAllReservationsService) {
         this.cancelReservationService = cancelReservationService;
         this.createReservationService = createReservationService;
         this.getClientReservationsService = getClientReservationsService;
@@ -64,6 +67,12 @@ public class ReservationController {
         this.completeReservationService = completeReservationService;
         this.getReservationQrImageService = getReservationQrImageService;
         this.currentUser = currentUser;
+        this.getAllReservationsService = getAllReservationsService;
+    }
+
+    @GetMapping("/reservation")
+    public ResponseEntity<List<ReservationResponse>> getAllReservations() {
+        return getAllReservationsService.execute(null);
     }
 
     @PostMapping("/reservation")

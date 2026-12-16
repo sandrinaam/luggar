@@ -20,6 +20,13 @@ public class ReservationValidator {
         }
     }
 
+    public void validateCanViewQr(Reservation reservation, Long userId) {
+        if (currentUser.isAdmin()) {
+            return;
+        }
+        validateIsClient(reservation, userId);
+    }
+
     public void validateIsLocationOwner(Reservation reservation, Long userId) {
         validateIsLocationOwner(reservation.getStorageLocation(), userId);
     }

@@ -43,7 +43,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/reservation/my-locations").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PATCH, "/api/reservation/*/check-in",
                                 "/api/reservation/*/complete").hasRole("OWNER")
-                        .requestMatchers(HttpMethod.GET, "/api/reservation/qr/*").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.GET, "/api/reservation/qr/*").hasAnyRole("OWNER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/reservation").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/reservation/location/*").hasAnyRole("OWNER", "ADMIN")
 
                         .requestMatchers(HttpMethod.POST, "/api/location/**").hasRole("OWNER")

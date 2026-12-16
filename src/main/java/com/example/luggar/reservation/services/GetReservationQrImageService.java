@@ -30,7 +30,7 @@ public class GetReservationQrImageService implements Query<Long, byte[]> {
     @Transactional(readOnly = true)
     public ResponseEntity<byte[]> execute(Long id) {
         Reservation reservation = reservationRepository.findReservationByIdOrThrow(id);
-        reservationValidator.validateIsClient(reservation, currentUser.id());
+        reservationValidator.validateCanViewQr(reservation, currentUser.id());
 
         byte[] png = qrCodeGenerator.generatePng(reservation.getQrCode(), 300);
 

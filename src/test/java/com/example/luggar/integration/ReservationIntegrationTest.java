@@ -1,8 +1,12 @@
 package com.example.luggar.integration;
 
+import com.example.luggar.user.User;
+import com.example.luggar.user.UserRepository;
+import com.example.luggar.user.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -16,6 +20,9 @@ class ReservationIntegrationTest extends IntegrationTestBase {
     private String owner;
     private String client;
     private long locationId;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -156,5 +163,22 @@ class ReservationIntegrationTest extends IntegrationTestBase {
         action(id, "pay", client).andExpect(status().isOk());
 
         action(id, "check-in", owner).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Admin sees all reservations and QR codes")
+    void adminSeesEverything() throws Exception {
+        long id = createReservation();
+
+        String email = uniqueEmail();
+        send(post("/api/user"), null, userJson(email, "CLIENT")).andExpect(status().isCreated());
+        User user = userRepository.findByEmail(email).orElseThrow();
+        user.setRole(Role.ADMIN);
+        userRepository.save(user);
+        String admin = read(login(email, PASSWORD), "$.token");
+
+        send(get("/api/reservation"), admin, null).andExpect(status().isOk());
+        send(get("/api/reservation/" + id + "/qr-image"), admin, null).andExpect(status().isOk());
+        send(get("/api/reservation"), client, null).andExpect(status().isForbidden());
     }
 }
