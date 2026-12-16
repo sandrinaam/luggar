@@ -36,8 +36,7 @@ public class CancelReservationService implements Command<Long, ReservationRespon
         Reservation reservation = reservationRepository.findReservationByIdOrThrow(id);
         reservationValidator.validateCanCancel(reservation, currentUser.id());
 
-        if (reservation.getReservationStatus() == ReservationStatus.CANCELLED
-                || reservation.getReservationStatus() == ReservationStatus.COMPLETED){
+        if (reservation.getReservationStatus() != ReservationStatus.PENDING){
             throw new ConflictException("Reservation with id " +id + " cannot be cancelled.");
         }
 

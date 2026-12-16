@@ -2,10 +2,7 @@ package com.example.luggar.reservation.services;
 
 import com.example.luggar.common.Command;
 import com.example.luggar.common.exception.ConflictException;
-import com.example.luggar.reservation.Reservation;
-import com.example.luggar.reservation.ReservationMapper;
-import com.example.luggar.reservation.ReservationRepository;
-import com.example.luggar.reservation.ReservationValidator;
+import com.example.luggar.reservation.*;
 import com.example.luggar.reservation.dto.ReservationResponse;
 import com.example.luggar.reservation.enums.PaymentStatus;
 import com.example.luggar.reservation.enums.ReservationStatus;
@@ -13,6 +10,8 @@ import com.example.luggar.security.CurrentUser;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 public class CheckInReservationService implements Command<Long, ReservationResponse> {
@@ -40,6 +39,12 @@ public class CheckInReservationService implements Command<Long, ReservationRespo
 
         if(reservation.getPaymentStatus() != PaymentStatus.PAID){
             throw new ConflictException("Reservation with id "+ id+ " must be paid before check-in.");
+        }
+
+        if (LocalDateTime.now().isBefore(
+                reservation.getStartTime().minusMinutes(Constants.EARLY_CHECK_IN_MINUTES))) {
+            throw new ConflictException("Check-in is possible at most "
+                    + Constants.EARLY_CHECK_IN_MINUTES + " minutes before the start time.");
         }
 
         reservation.setReservationStatus(ReservationStatus.ACTIVE);

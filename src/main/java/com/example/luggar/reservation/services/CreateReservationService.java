@@ -21,6 +21,7 @@ import com.example.luggar.user.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -51,7 +52,7 @@ public class CreateReservationService implements Command<CreateReservationComman
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ResponseEntity<ReservationResponse> execute(CreateReservationCommand command) {
         ReservationRequest request = command.request();
 
@@ -61,7 +62,7 @@ public class CreateReservationService implements Command<CreateReservationComman
 
         User client = userRepository.findUserOrThrow(command.clientId());
 
-        StorageLocation location = storageLocationRepository.findStorageLocationByIdOrThrow(request.storageLocationId());
+        StorageLocation location = storageLocationRepository.lockStorageLocationByIdOrThrow(request.storageLocationId());
 
         List<TimeSlot> existing = reservationRepository.findByStorageLocationId(location.getId()).stream()
                 .filter(r -> r.getReservationStatus() == ReservationStatus.PENDING || r.getReservationStatus() == ReservationStatus.ACTIVE)

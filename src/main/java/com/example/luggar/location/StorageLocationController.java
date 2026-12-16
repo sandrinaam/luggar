@@ -4,9 +4,11 @@ import com.example.luggar.location.dto.*;
 import com.example.luggar.location.services.*;
 import com.example.luggar.security.CurrentUser;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -27,13 +29,16 @@ public class StorageLocationController {
 
     private final CurrentUser currentUser;
 
+    private final GetAvailabilityService getAvailabilityService;
+
     public StorageLocationController(CreateStorageLocationService createStorageLocationService,
                                      DeleteStorageLocationService deleteStorageLocationService,
                                      GetOwnerLocationService getOwnerLocationService,
                                      GetStorageLocationByIdService getStorageLocationByIdService,
                                      GetStorageLocationsService getStorageLocationsService,
                                      UpdateStorageLocationService updateStorageLocationService,
-                                     CurrentUser currentUser) {
+                                     CurrentUser currentUser,
+                                     GetAvailabilityService getAvailabilityService) {
         this.createStorageLocationService = createStorageLocationService;
         this.deleteStorageLocationService = deleteStorageLocationService;
         this.getOwnerLocationService = getOwnerLocationService;
@@ -41,6 +46,7 @@ public class StorageLocationController {
         this.getStorageLocationsService = getStorageLocationsService;
         this.updateStorageLocationService = updateStorageLocationService;
         this.currentUser = currentUser;
+        this.getAvailabilityService = getAvailabilityService;
     }
 
     @PostMapping("/location")
@@ -61,6 +67,14 @@ public class StorageLocationController {
     @GetMapping("/location/my")
     public ResponseEntity<List<StorageLocationResponse>> getMyLocations() {
         return getOwnerLocationService.execute(currentUser.id());
+    }
+
+    @GetMapping("/location/{id}/availability")
+    public ResponseEntity<AvailabilityResponse> getAvailability(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return getAvailabilityService.execute(id, from, to);
     }
 
     @PutMapping("/location/{id}")
