@@ -21,9 +21,11 @@ public class SupportConfig {
     public ChatClient supportChatClient(
             ChatClient.Builder builder,
             ChatMemory chatMemory,
+            SupportTools supportTools,
             @Value("classpath:prompts/support-system.txt") Resource systemPrompt){
         return builder
                 .defaultSystem(systemPrompt)
+                .defaultTools(supportTools)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
     }
