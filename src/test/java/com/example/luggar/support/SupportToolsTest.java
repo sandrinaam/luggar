@@ -4,12 +4,18 @@ import com.example.luggar.location.dto.AvailabilityResponse;
 import com.example.luggar.location.dto.StorageLocationResponse;
 import com.example.luggar.location.services.GetAvailabilityService;
 import com.example.luggar.location.services.GetStorageLocationsService;
+import com.example.luggar.reservation.dto.ReservationResponse;
+import com.example.luggar.reservation.enums.PaymentStatus;
+import com.example.luggar.reservation.enums.ReservationStatus;
+import com.example.luggar.reservation.services.GetClientReservationsService;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,7 +26,8 @@ class SupportToolsTest {
 
     private final GetStorageLocationsService locations = mock(GetStorageLocationsService.class);
     private final GetAvailabilityService availability = mock(GetAvailabilityService.class);
-    private final SupportTools tools = new SupportTools(locations, availability);
+    private final GetClientReservationsService clientReservations = mock(GetClientReservationsService.class);
+    private final SupportTools tools = new SupportTools(locations, availability, clientReservations);
 
     @Test
     void checkAvailabilityParsesDatesAndReturnsFreeSpace() {
@@ -50,5 +57,27 @@ class SupportToolsTest {
 
         assertThat(result).containsExactly(
                 new SupportTools.LocationInfo(1L, "Central Station", "1 Main St", 10));
+    }
+
+    @Test
+    void getMyReservationsReturnsOwnReservationsWithoutQrCode() {
+        var reservation = new ReservationResponse(7L,
+                LocalDateTime.of(2026, 12, 23, 10, 0), LocalDateTime.of(2026, 12, 23, 14, 0),
+                new BigDecimal("10.00"), new BigDecimal("1.50"), new BigDecimal("11.50"),
+                ReservationStatus.PENDING, PaymentStatus.PENDING, "secret-qr", List.of(), 42L, 3L);
+        when(clientReservations.execute(42L)).thenReturn(ResponseEntity.ok(List.of(reservation)));
+
+        List<SupportTools.MyReservation> result =
+                tools.getMyReservations(new ToolContext(Map.of("userId", 42L)));
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).reservationId()).isEqualTo(7L);
+        assertThat(result.toString()).doesNotContain("secret-qr");
+    }
+
+    @Test
+    void getMyReservationsRejectsGuests() {
+        assertThatThrownBy(() -> tools.getMyReservations(new ToolContext(Map.of())))
+                .isInstanceOf(IllegalStateException.class);
     }
 }

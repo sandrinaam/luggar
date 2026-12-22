@@ -3,10 +3,15 @@ package com.example.luggar.support;
 import com.example.luggar.location.dto.AvailabilityResponse;
 import com.example.luggar.location.services.GetAvailabilityService;
 import com.example.luggar.location.services.GetStorageLocationsService;
+import com.example.luggar.reservation.enums.PaymentStatus;
+import com.example.luggar.reservation.enums.ReservationStatus;
+import com.example.luggar.reservation.services.GetClientReservationsService;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -14,16 +19,38 @@ import java.util.List;
 @Component
 public class SupportTools {
 
+    public record MyReservation(Long reservationId, Long locationId, LocalDateTime startTime,
+                                LocalDateTime endTime, ReservationStatus status,
+                                PaymentStatus paymentStatus, BigDecimal totalPrice){}
+
     public record LocationInfo(Long id, String name, String address, Integer capacity){}
 
+    private final GetClientReservationsService getClientReservationsService;
     private final GetStorageLocationsService getStorageLocationsService;
     private final GetAvailabilityService getAvailabilityService;
 
     public SupportTools(GetStorageLocationsService getStorageLocationsService,
-                        GetAvailabilityService getAvailabilityService) {
+                        GetAvailabilityService getAvailabilityService,
+                        GetClientReservationsService getClientReservationsService) {
         this.getStorageLocationsService = getStorageLocationsService;
         this.getAvailabilityService = getAvailabilityService;
+        this.getClientReservationsService = getClientReservationsService;
     }
+
+    @Tool(description = "List the reservations of the customer who is chatting right now: id, location id, "
+            + "period, status, payment status and total price. Works only for logged-in customers. "
+            + "Use listLocations to find the location name from its id.")
+    public List<MyReservation> getMyReservations(ToolContext toolContext){
+        if (!(toolContext.getContext().get("userId") instanceof Long userId)) {
+            throw new IllegalStateException("The customer is not logged in. Ask them to log in to see their reservations.");
+        }
+        return getClientReservationsService.execute(userId).getBody().stream()
+                .map(r -> new MyReservation(r.reservationId(), r.storageLocationId(), r.startTime(),
+                        r.endTime(), r.reservationStatus(), r.paymentStatus(), r.totalPrice()))
+                .toList();
+    }
+
+
 
     @Tool(description = "Get the current date and time. Use it to understand words like today or tomorrow.")
     public String getCurrentDateTime(){
