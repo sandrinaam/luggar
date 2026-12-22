@@ -1,7 +1,6 @@
 package com.example.luggar.support;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -29,9 +28,10 @@ public class RateLimiter {
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     @Autowired
-    public RateLimiter(@Value("${luggar.support.rate-limit.capacity:10}") int capacity,
-                       @Value("${luggar.support.rate-limit.period-seconds:60}") int periodSeconds){
-        this(capacity, periodSeconds, Clock.systemUTC());
+    public RateLimiter(SupportProperties properties) {
+        this(properties.rateLimit().capacity(),
+                properties.rateLimit().periodSeconds(),
+                Clock.systemUTC());
     }
 
     RateLimiter(int capacity, long periodSeconds, Clock clock) {

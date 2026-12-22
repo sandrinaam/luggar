@@ -37,6 +37,6 @@ public class SupportRateLimitFilter extends OncePerRequestFilter {
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setHeader("Retry-After", String.valueOf(rateLimiter.retryAfterSeconds()));
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"message\":\"Too many requests. Please wait a moment and try again.\"}");
+        response.getWriter().write("{\"error\":\"Too many requests. Please wait a moment and try again.\"}");
     }
 }
