@@ -1,5 +1,6 @@
 package com.example.luggar.support;
 
+import com.example.luggar.common.exception.SupportUnavailableException;
 import com.example.luggar.security.CurrentUser;
 import com.example.luggar.support.dto.SupportRequest;
 import org.junit.jupiter.api.Test;
@@ -8,10 +9,10 @@ import org.springframework.ai.chat.client.ChatClient;
 import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SupportServiceTest {
 
@@ -40,5 +41,19 @@ class SupportServiceTest {
                 .execute(new SupportRequest("Hi", id));
 
         assertThat(response.getBody().conversationId()).isEqualTo(id);
+    }
+
+
+    @Test
+    void throwsSupportUnavailableWhenModelFails() {
+        ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+        when(chatClient.prompt().user(anyString()).advisors(any(Consumer.class))
+                .toolContext(anyMap()).call().content())
+                .thenThrow(new RuntimeException("Connection refused"));
+
+        var service = new SupportService(chatClient, mock(CurrentUser.class));
+
+        assertThatThrownBy(() -> service.execute(new SupportRequest("Hi", null)))
+                .isInstanceOf(SupportUnavailableException.class);
     }
 }

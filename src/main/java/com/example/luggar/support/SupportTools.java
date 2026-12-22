@@ -23,6 +23,8 @@ public class SupportTools {
                                 LocalDateTime endTime, ReservationStatus status,
                                 PaymentStatus paymentStatus, BigDecimal totalPrice){}
 
+    public record MyReservationsResult(String message, List<MyReservation> reservations){}
+
     public record LocationInfo(Long id, String name, String address, Integer capacity){}
 
     private final GetClientReservationsService getClientReservationsService;
@@ -40,17 +42,20 @@ public class SupportTools {
     @Tool(description = "List the reservations of the customer who is chatting right now: id, location id, "
             + "period, status, payment status and total price. Works only for logged-in customers. "
             + "Use listLocations to find the location name from its id.")
-    public List<MyReservation> getMyReservations(ToolContext toolContext){
+    public MyReservationsResult getMyReservations(ToolContext toolContext){
         if (!(toolContext.getContext().get("userId") instanceof Long userId)) {
-            throw new IllegalStateException("The customer is not logged in. Ask them to log in to see their reservations.");
+            return new MyReservationsResult(
+                    "The customer is not logged in. Ask them to log in to see their reservations.",
+                    List.of());
         }
-        return getClientReservationsService.execute(userId).getBody().stream()
+        List<MyReservation> reservations = getClientReservationsService.execute(userId).getBody().stream()
                 .map(r -> new MyReservation(r.reservationId(), r.storageLocationId(), r.startTime(),
                         r.endTime(), r.reservationStatus(), r.paymentStatus(), r.totalPrice()))
                 .toList();
+        return new MyReservationsResult(
+                reservations.isEmpty() ? "The customer has no reservations." : "OK",
+                reservations);
     }
-
-
 
     @Tool(description = "Get the current date and time. Use it to understand words like today or tomorrow.")
     public String getCurrentDateTime(){

@@ -67,17 +67,19 @@ class SupportToolsTest {
                 ReservationStatus.PENDING, PaymentStatus.PENDING, "secret-qr", List.of(), 42L, 3L);
         when(clientReservations.execute(42L)).thenReturn(ResponseEntity.ok(List.of(reservation)));
 
-        List<SupportTools.MyReservation> result =
+        SupportTools.MyReservationsResult result =
                 tools.getMyReservations(new ToolContext(Map.of("userId", 42L)));
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).reservationId()).isEqualTo(7L);
+        assertThat(result.reservations()).hasSize(1);
+        assertThat(result.reservations().get(0).reservationId()).isEqualTo(7L);
         assertThat(result.toString()).doesNotContain("secret-qr");
     }
 
     @Test
-    void getMyReservationsRejectsGuests() {
-        assertThatThrownBy(() -> tools.getMyReservations(new ToolContext(Map.of())))
-                .isInstanceOf(IllegalStateException.class);
+    void getMyReservationsTellsGuestsToLogIn() {
+        SupportTools.MyReservationsResult result = tools.getMyReservations(new ToolContext(Map.of()));
+
+        assertThat(result.reservations()).isEmpty();
+        assertThat(result.message()).contains("not logged in");
     }
 }
